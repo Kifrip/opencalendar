@@ -2,14 +2,15 @@
 
 # OpenCalendar
 
+**[Kifrip's fork](https://github.com/Kifrip/opencalendar) · [AGPL-3.0](./LICENSE)**<br>
+Modified on 2026-12-19 from [OpenCalendar v1.3.1](https://github.com/kudretyilmazz/opencalendar/tree/46c1fc0b63c736267432376ce3baa6856e42acff).
+This fork updates the npm lockfile, pins the Node.js base image, skips dependency install scripts and upgrades Alpine packages in the runtime image.
+
 **Open-source scheduling you can host yourself.**<br>
 Booking pages, availability, calendar sync, team scheduling and embeds, all in the open core.
 No license keys, no telemetry.
 
-[![CI](https://github.com/kudretyilmazz/opencalendar/actions/workflows/ci.yml/badge.svg)](https://github.com/kudretyilmazz/opencalendar/actions/workflows/ci.yml)
-[![Release](https://img.shields.io/github/v/release/kudretyilmazz/opencalendar)](https://github.com/kudretyilmazz/opencalendar/releases)
 [![License: AGPL v3](https://img.shields.io/badge/license-AGPL--3.0-blue.svg)](./LICENSE)
-[![Docker image](https://img.shields.io/badge/docker-ghcr.io-2496ED?logo=docker&logoColor=white)](https://github.com/kudretyilmazz/opencalendar/pkgs/container/opencalendar)
 
 [Quick start](#quick-start-self-hosting) · [Features](#features) · [User guide](./docs/06-user-guide/README.md) · [Self-hosting](./docs/03-architecture/self-hosting.md) · [Changelog](./CHANGELOG.md)
 
@@ -119,14 +120,16 @@ Open **Embed** on any event type, your profile, a team or a routing form. Pick i
 ## Quick start (self-hosting)
 
 ```bash
-git clone https://github.com/kudretyilmazz/opencalendar.git && cd opencalendar
-cp .env.example .env   # set APP_URL, AUTH_SECRET, ENCRYPTION_KEY, POSTGRES_PASSWORD and SMTP
-OPENCALENDAR_IMAGE=ghcr.io/kudretyilmazz/opencalendar:1 docker compose up -d --no-build
+git clone https://github.com/Kifrip/opencalendar.git && cd opencalendar
+umask 077
+sed "s|^SOURCE_URL=.*|SOURCE_URL=https://github.com/Kifrip/opencalendar/tree/$(git rev-parse HEAD)|" .env.example > .env
 ```
 
-The app listens on `127.0.0.1:3000`. Put a TLS reverse proxy (e.g. Caddy) in front and create your account right away: the first account becomes the administrator. Full guide: [self-hosting](./docs/03-architecture/self-hosting.md).
+Set `APP_URL`, `AUTH_SECRET`, `ENCRYPTION_KEY`, `POSTGRES_PASSWORD` and SMTP in `.env`. Set `SIGNUP_MODE=disabled` for a single-user instance. Build the fork with `docker compose build app`, then run `docker compose up -d --no-build`.
 
-**Coolify:** paste [`deploy/coolify/opencalendar.yaml`](./deploy/coolify/opencalendar.yaml) into a *Docker Compose Empty* resource, set your SMTP values and deploy. Coolify generates the secrets and the domain ([details](./docs/03-architecture/self-hosting.md#coolify)).
+**Keep access private until you create and verify the first account.** It becomes the administrator even when registration is disabled. The app binds to `127.0.0.1:3000` by default. Use a [TLS reverse proxy](./docs/03-architecture/self-hosting.md#reverse-proxy) for remote access.
+
+On each upgrade, update `SOURCE_URL` to the public source tree for the deployed commit. The [upstream guide](./docs/03-architecture/self-hosting.md) and Coolify template reference upstream images. Build from this checkout to include the fork's changes.
 
 ## Documentation
 
